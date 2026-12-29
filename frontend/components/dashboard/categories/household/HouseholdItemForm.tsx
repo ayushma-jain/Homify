@@ -51,7 +51,7 @@ export default function HouseholdItemForm({
       [field.key]: value,
     }));
   }
-console.log(category.isRecurring );
+console.log(category.recurring );
   function validate() {
     if (!itemName.trim()) {
       return "Item name is required.";
@@ -189,7 +189,7 @@ console.log(category.isRecurring );
                   )}
                 </div>
               ))}
-              {category.isRecurring ? (<div>
+              {category.recurring ? (<div>
                   <label className="mb-1.5 block text-sm font-medium text-slate-700">
                     Recurring Frequency
                       <span className="ml-1 text-red-500">

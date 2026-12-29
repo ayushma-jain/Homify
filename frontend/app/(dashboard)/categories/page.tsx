@@ -284,7 +284,7 @@ export default function CategoriesPage() {
       {/* DRAWER                                           */}
       {/* ================================================= */}
 
-      <ReusableDrawer
+      {/* <ReusableDrawer
         open={drawerMode === "create" || drawerMode === "edit"}
         onClose={closeDrawer}
         title={
@@ -299,7 +299,7 @@ export default function CategoriesPage() {
           onSave={handleSaveCategory}
           onCancel={closeDrawer}
         />
-      </ReusableDrawer>
+      </ReusableDrawer> */}
     </div>
   );
 }

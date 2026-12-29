@@ -521,7 +521,7 @@ export default function CategoryForm({
         payload,
       );
 
-      await onSave(payload);
+      // await onSave(payload);
     } catch (err) {
       console.error(
         "Category save error:",
@@ -727,7 +727,7 @@ export default function CategoryForm({
               <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 bg-white p-3">
               <input
                 type="checkbox"
-                checked={recurring}
+                // checked={recurring}
                 onChange={(event) => setRecurring(event.target.checked)}
                 className="h-4 w-4 rounded border-slate-300"
               />
