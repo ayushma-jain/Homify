@@ -12,6 +12,7 @@ ArrowRight,
 Sparkles,
 Check,
 } from "lucide-react";
+import { API_ENDPOINTS } from "@/lib/api";
 
 type SignupFormProps = {
 onClose: () => void;
@@ -135,7 +136,7 @@ try {
   setLoading(true);
 
   const response = await fetch(
-    "http://localhost:3001/api/auth/signup",
+    API_ENDPOINTS.auth.signup,
     {
       method: "POST",
       headers: {

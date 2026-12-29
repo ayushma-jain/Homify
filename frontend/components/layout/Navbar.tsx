@@ -18,6 +18,7 @@ import {
 
 import LoginForm from "../forms/LoginForm";
 import SignupForm from "../forms/SignupForm";
+import { API_ENDPOINTS } from "@/lib/api";
 
 type User = {
   id: string;
@@ -48,7 +49,7 @@ export default function Navbar() {
       setAuthLoading(true);
 
       const response = await fetch(
-        "http://localhost:3001/api/auth/me",
+        API_ENDPOINTS.auth.me,
         {
           credentials: "include",
           cache: "no-store",
@@ -120,7 +121,7 @@ export default function Navbar() {
   const handleLogout = async () => {
     try {
       const response = await fetch(
-        "http://localhost:3001/api/auth/logout",
+       API_ENDPOINTS.auth.logout,
         {
           method: "POST",
           credentials: "include",

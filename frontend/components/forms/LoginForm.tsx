@@ -11,6 +11,7 @@ ArrowRight,
 Sparkles,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { API_ENDPOINTS } from "@/lib/api";
 
 type LoginFormProps = {
 onClose: () => void;
@@ -40,7 +41,7 @@ setLoading(true);
 
 try {
   const response = await fetch(
-    "http://localhost:3001/api/auth/login",
+    API_ENDPOINTS.auth.login,
     {
       method: "POST",
       headers: {

@@ -1,8 +1,6 @@
 
 import type { HouseholdItem } from "@/components/dashboard/categories/household/HouseholdItemForm";
-
-const API_URL =
-  "http://localhost:3001/api/household-items";
+import { API_ENDPOINTS } from "@/lib/api";
 
 // ============================================================
 // RESPONSE ERROR HANDLER
@@ -16,10 +14,7 @@ async function handleResponse(
     return;
   }
 
-  const result =
-    await response.json().catch(
-      () => null,
-    );
+  const result = await response.json().catch(() => null);
 
   if (response.status === 401) {
     throw new Error(
@@ -35,10 +30,7 @@ async function handleResponse(
     );
   }
 
-  throw new Error(
-    result?.message ||
-      defaultMessage,
-  );
+  throw new Error(result?.message || defaultMessage);
 }
 
 // ============================================================
@@ -48,22 +40,17 @@ async function handleResponse(
 export async function getHouseholdItems(
   categoryId?: string,
 ): Promise<HouseholdItem[]> {
-  const url = new URL(API_URL);
+  const url = new URL(API_ENDPOINTS.householdItems.list);
 
   if (categoryId) {
-    url.searchParams.set(
-      "categoryId",
-      categoryId,
-    );
+    url.searchParams.set("categoryId", categoryId);
   }
 
-  const response = await fetch(
-    url.toString(),
-    {
-      method: "GET",
-      credentials: "include",
-    },
-  );
+  const response = await fetch(url.toString(), {
+    method: "GET",
+    credentials: "include",
+    cache: "no-store",
+  });
 
   await handleResponse(
     response,
@@ -81,10 +68,11 @@ export async function getHouseholdItem(
   id: string,
 ): Promise<HouseholdItem> {
   const response = await fetch(
-    `${API_URL}/${id}`,
+    API_ENDPOINTS.householdItems.getById(id),
     {
       method: "GET",
       credentials: "include",
+      cache: "no-store",
     },
   );
 
@@ -109,16 +97,13 @@ export async function createHouseholdItem(
   },
 ): Promise<HouseholdItem> {
   const response = await fetch(
-    API_URL,
+    API_ENDPOINTS.householdItems.create,
     {
       method: "POST",
-
       headers: {
         "Content-Type": "application/json",
       },
-
       credentials: "include",
-
       body: JSON.stringify(data),
     },
   );
@@ -145,16 +130,13 @@ export async function updateHouseholdItem(
   },
 ): Promise<HouseholdItem> {
   const response = await fetch(
-    `${API_URL}/${id}`,
+    API_ENDPOINTS.householdItems.update(id),
     {
       method: "PUT",
-
       headers: {
         "Content-Type": "application/json",
       },
-
       credentials: "include",
-
       body: JSON.stringify(data),
     },
   );
@@ -175,10 +157,9 @@ export async function deleteHouseholdItem(
   id: string,
 ): Promise<void> {
   const response = await fetch(
-    `${API_URL}/${id}`,
+    API_ENDPOINTS.householdItems.delete(id),
     {
       method: "DELETE",
-
       credentials: "include",
     },
   );

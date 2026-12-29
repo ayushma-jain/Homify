@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:3001/api";
+import { API_ENDPOINTS } from "@/lib/api";
 
 export type CategoryFieldType =
   | "TEXT"
@@ -59,7 +59,7 @@ export async function getCategories(
   includeInactive = true
 ): Promise<Category[]> {
   const response = await fetch(
-    `${API_URL}/categories?includeInactive=${includeInactive}`,
+    `${API_ENDPOINTS.categories.list}?includeInactive=${includeInactive}`,
     {
       method: "GET",
       credentials: "include",
@@ -78,7 +78,7 @@ export async function getCategories(
  * Get single category
  */
 export async function getCategory(id: string): Promise<Category> {
-  const response = await fetch(`${API_URL}/categories/${id}`, {
+  const response = await fetch(API_ENDPOINTS.categories.getById(id), {
     method: "GET",
     credentials: "include",
     cache: "no-store",
@@ -115,7 +115,7 @@ export async function createCategory(payload: {
     }[];
   }[];
 }): Promise<Category> {
-  const response = await fetch(`${API_URL}/categories`, {
+  const response = await fetch(API_ENDPOINTS.categories.create, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -158,7 +158,7 @@ export async function updateCategory(
   }[];
 }): Promise<Category> {
   console.log(id);
-  const response = await fetch(`${API_URL}/categories/${id}`, {
+  const response = await fetch(API_ENDPOINTS.categories.update(id), {
     method: "PATCH",
     headers: {
       "Content-Type": "application/json",
@@ -178,7 +178,7 @@ export async function updateCategory(
  * Delete category
  */
 export async function deleteCategory(id: string): Promise<void> {
-  const response = await fetch(`${API_URL}/categories/${id}`, {
+  const response = await fetch(API_ENDPOINTS.categories.delete(id), {
     method: "DELETE",
     credentials: "include",
   });
@@ -206,7 +206,7 @@ export async function createCategoryField(
   }
 ): Promise<CategoryField> {
   const response = await fetch(
-    `${API_URL}/categories/${categoryId}/fields`,
+    API_ENDPOINTS.categories.fields(categoryId),
     {
       method: "POST",
       headers: {
@@ -264,7 +264,7 @@ export async function deleteCategoryField(
   fieldId: string
 ): Promise<void> {
   const response = await fetch(
-    `${API_URL}/categories/fields/${fieldId}`,
+   API_ENDPOINTS.categories.fieldById(fieldId),
     {
       method: "DELETE",
       credentials: "include",
