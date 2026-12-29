@@ -1,0 +1,362 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id              String        @id @default(uuid()) @db.Uuid
+  name            String
+  email           String        @unique
+  password        String
+  phone           String?       @unique
+  emailVerifiedAt DateTime?
+  phoneVerifiedAt DateTime?
+  status          UserStatus    @default(ACTIVE)
+  lastLoginAt     DateTime?
+  lastLoginIp     String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  deletedAt       DateTime?
+  auditLogs       AuditLog[]
+  expenses        Expense[]
+  incomes         Income[]
+  otps            UserOtp[]
+  roles           UserRole[]
+  sessions        UserSession[]
+
+  @@index([deletedAt])
+  @@index([status])
+  @@index([createdAt])
+  @@index([email, deletedAt])
+}
+
+model UserOtp {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  codeHash   String
+  type       OtpType
+  expiresAt  DateTime
+  verifiedAt DateTime?
+  attempts   Int       @default(0)
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+  @@index([userId, type, expiresAt])
+  @@index([expiresAt])
+}
+
+model UserSession {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  lastUsedAt DateTime?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime  @default(now())
+  revokedAt  DateTime?
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@index([userId, revokedAt])
+  @@index([userId, expiresAt])
+}
+
+model Role {
+  id          String           @id @default(uuid()) @db.Uuid
+  name        String           @unique
+  description String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  permissions RolePermission[]
+  users       UserRole[]
+}
+
+model UserRole {
+  userId String @db.Uuid
+  roleId String @db.Uuid
+  role   Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@index([roleId])
+}
+
+model Permission {
+  id          String           @id @default(uuid()) @db.Uuid
+  name        String           @unique
+  description String?
+  createdAt   DateTime         @default(now())
+  roles       RolePermission[]
+}
+
+model RolePermission {
+  roleId       String     @db.Uuid
+  permissionId String     @db.Uuid
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String?  @db.Uuid
+  action    String
+  entity    String
+  entityId  String?
+  ipAddress String?
+  userAgent String?
+  metadata  Json?
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([userId, createdAt])
+  @@index([entity, entityId])
+  @@index([createdAt])
+}
+
+model Expense {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  title     String
+  amount    Decimal   @db.Decimal(12, 2)
+  category  String
+  date      DateTime
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([userId, date])
+  @@index([userId, category])
+  @@index([deletedAt])
+}
+
+model Income {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  title     String
+  amount    Decimal   @db.Decimal(12, 2)
+  date      DateTime
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([userId, date])
+  @@index([deletedAt])
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  BLOCKED
+  SUSPENDED
+}
+
+enum OtpType {
+  EMAIL_VERIFICATION
+  PHONE_VERIFICATION
+  LOGIN
+  PASSWORD_RESET
+}
+
+model Category {
+  id String @id @default(uuid()) @db.Uuid
+
+  name        String
+  slug        String  @unique
+  description String?
+  icon        String?
+
+  isActive Boolean @default(true)
+  isRecurring Boolean @default(false)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  fields CategoryField[]
+  items  HouseholdItem[]
+
+  @@index([isActive])
+  @@map("categories")
+}
+
+enum CategoryFieldType {
+  TEXT
+  NUMBER
+  CURRENCY
+  SELECT
+  DATE
+  CHECKBOX
+}
+
+model CategoryField {
+  id String @id @default(uuid()) @db.Uuid
+
+  categoryId String   @db.Uuid
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  label String
+  key   String
+  type  CategoryFieldType
+
+  placeholder String?
+  isRequired  Boolean @default(false)
+
+  sortOrder Int     @default(0)
+  isActive  Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  options             CategoryFieldOption[]
+  householdItemValues HouseholdItemValue[]
+
+  @@unique([categoryId, key])
+  @@index([categoryId, sortOrder])
+  @@map("category_fields")
+}
+
+model CategoryFieldOption {
+  id String @id @default(uuid()) @db.Uuid
+
+  fieldId String        @db.Uuid
+  field   CategoryField @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+
+  label     String
+  value     String
+  sortOrder Int    @default(0)
+
+  createdAt DateTime @default(now())
+
+  @@index([fieldId, sortOrder])
+  @@map("category_field_options")
+}
+
+model HouseholdItem {
+  id String @id @default(uuid()) @db.Uuid
+
+  userId     String @db.Uuid
+  categoryId String @db.Uuid
+
+  name        String
+  description String?
+
+  isActive Boolean @default(true)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  category Category @relation(fields: [categoryId], references: [id])
+
+  values HouseholdItemValue[]
+  rules  RecurringRule[]
+
+  @@index([userId])
+  @@index([categoryId])
+  @@map("household_items")
+}
+
+model HouseholdItemValue {
+  id String @id @default(uuid()) @db.Uuid
+
+  itemId  String @db.Uuid
+  fieldId String @db.Uuid
+
+  value String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  item HouseholdItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  field CategoryField @relation(fields: [fieldId], references: [id])
+
+  @@unique([itemId, fieldId])
+  @@index([itemId])
+  @@index([fieldId])
+  @@map("household_item_values")
+}
+
+enum RecurrenceFrequency {
+  DAILY
+  WEEKLY
+  MONTHLY
+  YEARLY
+  CUSTOM
+}
+
+model RecurringRule {
+  id     String @id @default(uuid()) @db.Uuid
+  itemId String @db.Uuid
+
+  item HouseholdItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  frequency RecurrenceFrequency
+  interval  Int                 @default(1)
+
+  startDate DateTime
+  endDate   DateTime?
+
+  reminder        Boolean @default(false)
+  reminderMinutes Int?
+
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  occurrences RecurringOccurrence[]
+
+  @@index([itemId])
+  @@index([startDate])
+  @@index([isActive])
+  @@map("recurring_rules")
+}
+
+enum OccurrenceStatus {
+  EXPECTED
+  RECEIVED
+  MISSED
+  SKIPPED
+  CANCELLED
+}
+
+model RecurringOccurrence {
+  id     String @id @default(uuid()) @db.Uuid
+  ruleId String @db.Uuid
+
+  rule RecurringRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+
+  occurrenceDate DateTime
+  status         OccurrenceStatus @default(EXPECTED)
+
+  expectedAmount Decimal? @db.Decimal(12, 2)
+  actualAmount   Decimal? @db.Decimal(12, 2)
+
+  reason      String?
+  completedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([ruleId, occurrenceDate])
+  @@index([occurrenceDate])
+  @@index([status])
+  @@index([ruleId, status])
+  @@map("recurring_occurrences")
+}
