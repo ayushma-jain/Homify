@@ -239,7 +239,7 @@ export async function updateCategoryField(
   }
 ): Promise<CategoryField> {
   const response = await fetch(
-    `${API_URL}/categories/fields/${fieldId}`,
+    `${API_ENDPOINTS}/categories/fields/${fieldId}`,
     {
       method: "PATCH",
       headers: {
