@@ -5,18 +5,32 @@ import {
   ArrowDownRight,
   ArrowUpRight,
   CalendarDays,
+  Car,
+  ChartNoAxesCombined,
   Check,
   ChevronRight,
   CircleAlert,
   Clock3,
+  HeartPlus,
+  House,
   IndianRupee,
+  Layers,
   Plus,
   ReceiptText,
   RefreshCcw,
+  ShoppingBasket,
   ShoppingCart,
+  Wallet,
   WalletCards,
   X,
 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { API_ENDPOINTS } from "@/lib/api";
+
+type User = {
+  id: string;
+  name: string;
+};
 
 const todayItems = [
   {
@@ -83,6 +97,37 @@ const upcomingItems = [
   },
 ];
 
+const modules = [
+  {
+    id: 1,
+    name: "Grocery",
+    icon: ShoppingBasket,
+    color: "bg-green-100 text-green-600",
+    href: "/dashboard/modules/grocery",
+  },
+  {
+    id: 2,
+    name: "Household",
+    icon: House,
+    color: "bg-purple-100 text-purple-600",
+    href: "/dashboard/modules/household",
+  },
+  {
+    id: 3,
+    name: "Travel",
+    icon: Car,
+    color: "bg-blue-100 text-blue-600",
+    href: "/dashboard/modules/travel",
+  },
+  {
+    id: 4,
+    name: "Health",
+    icon: HeartPlus,
+    color: "bg-pink-100 text-pink-600",
+    href: "/dashboard/modules/health",
+  },
+];
+
 const transactions = [
   {
     id: 1,
@@ -142,348 +187,159 @@ const spendingCategories = [
 ];
 
 export default function ExpensesDashboard() {
+
+    const [user, setUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    const getUser = async () => {
+      try {
+        const response = await fetch(
+          API_ENDPOINTS.auth.me,
+          {
+            method: "GET",
+            credentials: "include",
+            cache: "no-store",
+          }
+        );
+
+        if (!response.ok) {
+          return;
+        }
+
+        const data = await response.json();
+
+        setUser(data.user ?? data);
+      } catch (error) {
+        console.error("Failed to fetch user:", error);
+      }
+    };
+
+    getUser();
+  }, []);
+
+  const firstName = user?.name?.split(" ")[0] || "User";
+
   return (
     <div className="min-h-full bg-slate-50">
       <div className="mx-auto w-full max-w-[1600px] space-y-6">
 
-        {/* =====================================================
-            HEADER
-        ====================================================== */}
-        <section className="rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 p-6 text-white shadow-sm sm:p-8">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+         {/* Dynamic Welcome */}
+        <section className="mb-6 rounded-3xl bg-gradient-to-r from-indigo-600 to-purple-600 p-6 text-white shadow-lg sm:p-8">
 
-            <div>
-              <div className="mb-2 flex items-center gap-2 text-sm text-slate-400">
-                <CalendarDays size={15} />
-                <span>Thursday, 1 October 2026</span>
-              </div>
+          <p className="mb-2 text-sm text-indigo-100">
+            Personal Dashboard
+          </p>
 
-              <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-                Good Morning, Ayushma 👋
-              </h1>
+          <h2 className="text-2xl font-bold sm:text-3xl">
+            Welcome back, {firstName} 👋
+          </h2>
 
-              <p className="mt-2 max-w-xl text-sm leading-6 text-slate-400">
-                Here&apos;s what&apos;s happening with your money and home
-                today.
-              </p>
-            </div>
+          <p className="mt-2 text-sm text-indigo-100 sm:text-base">
+            Manage your household expenses easily.
+          </p>
 
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <Link
-                href=" /income"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-slate-900 transition hover:bg-slate-100"
-              >
-                <ArrowUpRight size={17} />
-                Add Income
-              </Link>
-
-              <Link
-                href=" /add"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-500"
-              >
-                <Plus size={17} />
-                Add Expense
-              </Link>
-            </div>
-          </div>
         </section>
 
-        {/* =====================================================
-            FINANCIAL SUMMARY
-        ====================================================== */}
-        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {/* Summary Cards */}
+        <section className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-5">
 
-          <SummaryCard
-            title="Available Balance"
-            value="₹32,660"
-            subtitle="Current balance"
-            icon={<WalletCards size={19} />}
-            iconClass="bg-blue-50 text-blue-600"
-            trend="+8.2%"
-            trendUp
-          />
+          <div className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
 
-          <SummaryCard
-            title="Income"
-            value="₹85,000"
-            subtitle="This month"
-            icon={<ArrowUpRight size={19} />}
-            iconClass="bg-emerald-50 text-emerald-600"
-            trend="+12.4%"
-            trendUp
-          />
+            <Wallet className="mb-3 text-indigo-600" />
 
-          <SummaryCard
-            title="Expenses"
-            value="₹52,340"
-            subtitle="This month"
-            icon={<ArrowDownRight size={19} />}
-            iconClass="bg-rose-50 text-rose-600"
-            trend="+4.8%"
-            trendUp={false}
-          />
+            <p className="text-sm text-slate-500">
+              Total Expenses
+            </p>
 
-          <SummaryCard
-            title="Recurring"
-            value="₹14,250"
-            subtitle="Expected this month"
-            icon={<RefreshCcw size={19} />}
-            iconClass="bg-violet-50 text-violet-600"
-            trend="12 active"
-            trendUp
-          />
+            <h3 className="mt-1 text-xl font-bold">
+              ₹0
+            </h3>
+
+          </div>
+
+          <div className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
+
+            <ChartNoAxesCombined className="mb-3 text-green-600" />
+
+            <p className="text-sm text-slate-500">
+              Monthly Budget
+            </p>
+
+            <h3 className="mt-1 text-xl font-bold">
+              ₹0
+            </h3>
+
+          </div>
+
+          <div className="col-span-2 rounded-2xl bg-white p-4 shadow-sm lg:col-span-1 lg:p-6">
+
+            <Layers className="mb-3 text-purple-600" />
+
+            <p className="text-sm text-slate-500">
+              Total Modules
+            </p>
+
+            <h3 className="mt-1 text-xl font-bold">
+              {modules.length}
+            </h3>
+
+          </div>
+
         </section>
 
-        {/* =====================================================
-            MAIN GRID
-        ====================================================== */}
-        <section className="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
-
-          {/* TODAY */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-
-            <div className="mb-5 flex items-center justify-between">
-              <div>
-                <h2 className="text-lg font-bold text-slate-900">
-                  Today&apos;s Household
-                </h2>
-
-                <p className="mt-1 text-xs text-slate-400">
-                  Your scheduled household activities
-                </p>
-              </div>
-
-              <Link
-                href=" /calendar"
-                className="flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700"
-              >
-                Calendar
-                <ChevronRight size={14} />
-              </Link>
-            </div>
-
-            <div className="space-y-3">
-              {todayItems.map((item) => (
-                <TodayItem
-                  key={item.id}
-                  item={item}
-                />
-              ))}
-            </div>
-
-            <Link
-              href=" /calendar"
-              className="mt-5 flex items-center justify-center gap-2 rounded-xl border border-slate-200 py-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
-            >
-              <CalendarDays size={15} />
-              View today&apos;s schedule
-            </Link>
-          </div>
-
-          {/* UPCOMING */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-
-            <div className="mb-5 flex items-center justify-between">
-              <div>
-                <h2 className="text-lg font-bold text-slate-900">
-                  Upcoming
-                </h2>
-
-                <p className="mt-1 text-xs text-slate-400">
-                  What&apos;s coming next
-                </p>
-              </div>
-
-              <Link
-                href=" /recurring"
-                className="flex items-center gap-1 text-xs font-semibold text-blue-600"
-              >
-                View all
-                <ChevronRight size={14} />
-              </Link>
-            </div>
-
-            <div className="space-y-1">
-              {upcomingItems.map((item) => (
-                <UpcomingItem
-                  key={item.id}
-                  item={item}
-                />
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* =====================================================
-            SECOND ROW
-        ====================================================== */}
-        <section className="grid gap-6 xl:grid-cols-[1fr_1.2fr]">
-
-          {/* SPENDING */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-
-            <div className="mb-6 flex items-center justify-between">
-              <div>
-                <h2 className="text-lg font-bold text-slate-900">
-                  Spending Overview
-                </h2>
-
-                <p className="mt-1 text-xs text-slate-400">
-                  Where your money went this month
-                </p>
-              </div>
-
-              <Link
-                href=" /reports"
-                className="text-xs font-semibold text-blue-600"
-              >
-                Reports
-              </Link>
-            </div>
-
-            <div className="mb-6">
-              <p className="text-xs text-slate-400">
-                Total spending
-              </p>
-
-              <p className="mt-1 text-3xl font-bold tracking-tight text-slate-900">
-                ₹52,340
-              </p>
-            </div>
-
-            <div className="space-y-5">
-              {spendingCategories.map((category) => (
-                <SpendingRow
-                  key={category.name}
-                  {...category}
-                />
-              ))}
-            </div>
-          </div>
-
-          {/* RECENT TRANSACTIONS */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-
-            <div className="mb-5 flex items-center justify-between">
-              <div>
-                <h2 className="text-lg font-bold text-slate-900">
-                  Recent Transactions
-                </h2>
-
-                <p className="mt-1 text-xs text-slate-400">
-                  Your latest income and expenses
-                </p>
-              </div>
-
-              <Link
-                href=" /money"
-                className="flex items-center gap-1 text-xs font-semibold text-blue-600"
-              >
-                View all
-                <ChevronRight size={14} />
-              </Link>
-            </div>
-
-            <div className="divide-y divide-slate-100">
-              {transactions.map((transaction) => (
-                <TransactionRow
-                  key={transaction.id}
-                  {...transaction}
-                />
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* =====================================================
-            QUICK ACCESS
-        ====================================================== */}
+        {/* Modules */}
         <section>
-          <div className="mb-4">
-            <h2 className="text-lg font-bold text-slate-900">
-              Quick Access
+
+          <div className="mb-4 flex items-center justify-between">
+
+            <h2 className="text-xl font-bold text-slate-800">
+              Explore Modules
             </h2>
 
-            <p className="mt-1 text-xs text-slate-400">
-              Common things you may want to manage
-            </p>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-
-            <QuickAccessCard
-              href=" /money"
-              icon={<WalletCards size={20} />}
-              title="Manage Money"
-              description="Income, expenses and transactions"
-              className="bg-blue-50 text-blue-600"
-            />
-
-            <QuickAccessCard
-              href=" /recurring"
-              icon={<RefreshCcw size={20} />}
-              title="Recurring"
-              description="Manage regular household activities"
-              className="bg-violet-50 text-violet-600"
-            />
-
-            <QuickAccessCard
-              href=" /household"
-              icon={<ShoppingCart size={20} />}
-              title="Household"
-              description="Groceries, bills and services"
-              className="bg-emerald-50 text-emerald-600"
-            />
-
-            <QuickAccessCard
-              href=" /reports"
-              icon={<ReceiptText size={20} />}
-              title="Reports"
-              description="Understand your monthly spending"
-              className="bg-orange-50 text-orange-600"
-            />
-
-          </div>
-        </section>
-
-        {/* =====================================================
-            MONTHLY INSIGHT
-        ====================================================== */}
-        <section className="rounded-3xl bg-gradient-to-r from-blue-600 to-indigo-600 p-6 text-white shadow-lg shadow-blue-600/10 sm:p-7">
-
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-
-            <div className="flex items-start gap-4">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15">
-                <CircleAlert size={20} />
-              </div>
-
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-blue-100">
-                  Monthly Insight
-                </p>
-
-                <h3 className="mt-1 text-lg font-bold">
-                  Your recurring expenses are ₹1,240 higher than last month.
-                </h3>
-
-                <p className="mt-1 max-w-2xl text-sm leading-5 text-blue-100">
-                  Review your recurring subscriptions and household services
-                  to see where you can reduce unnecessary spending.
-                </p>
-              </div>
-            </div>
-
             <Link
-              href=" /reports"
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-xs font-bold text-blue-700 transition hover:bg-blue-50"
+              href="/dashboard/modules"
+              className="text-sm font-medium text-indigo-600"
             >
-              View Report
-              <ChevronRight size={15} />
+              View All →
             </Link>
 
           </div>
+
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
+
+            {modules.map((module) => {
+
+              const Icon = module.icon;
+
+              return (
+                <Link
+                  key={module.id}
+                  href={module.href}
+                  className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+                >
+
+                  <div
+                    className={`mb-4 flex h-12 w-12 items-center justify-center rounded-2xl ${module.color}`}
+                  >
+                    <Icon size={25} />
+                  </div>
+
+                  <h3 className="font-semibold text-slate-800">
+                    {module.name}
+                  </h3>
+
+                  <p className="mt-1 text-xs text-slate-500">
+                    View categories →
+                  </p>
+
+                </Link>
+              );
+            })}
+
+          </div>
+
         </section>
+
 
       </div>
     </div>
