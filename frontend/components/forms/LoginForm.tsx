@@ -86,8 +86,8 @@ try {
 
 };
 
-return ( <div className="absolute right-0 top-full z-[100] mt-3 w-[380px] max-w-[calc(100vw-2rem)]">
-{/* Arrow */} <div className="absolute -top-2 right-8 h-4 w-4 rotate-45 border-l border-t border-slate-200 bg-white" />
+return (
+  <div className="w-full bg-white">
 
  
   {/* Main Card */}

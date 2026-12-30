@@ -96,13 +96,37 @@ export default function Navbar() {
     setIsSignupOpen(false);
   }, [pathname]);
 
+  // Lock background scrolling while authentication is open.
+  useEffect(() => {
+    const isAuthOpen = isLoginOpen || isSignupOpen;
+    if (!isAuthOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsLoginOpen(false);
+        setIsSignupOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isLoginOpen, isSignupOpen]);
+
   // -----------------------------------
   // Login
   // -----------------------------------
 
   const handleLogin = () => {
+    setOpen(false);
     setIsSignupOpen(false);
-    setIsLoginOpen((prev) => !prev);
+    setIsLoginOpen(true);
   };
 
   // -----------------------------------
@@ -110,8 +134,9 @@ export default function Navbar() {
   // -----------------------------------
 
   const handleSignup = () => {
+    setOpen(false);
     setIsLoginOpen(false);
-    setIsSignupOpen((prev) => !prev);
+    setIsSignupOpen(true);
   };
 
   // -----------------------------------
@@ -149,7 +174,7 @@ export default function Navbar() {
     <>
       <nav className="sticky top-0 z-50 border-b border-slate-800/80 bg-slate-950/95 shadow-lg shadow-black/10 backdrop-blur-xl">
         <div
-          className={`mx-auto flex w-full items-center justify-between px-4 py-3 sm:px-6 lg:px-8 ${
+          className={`mx-auto flex w-full items-center justify-between px-4 py-3 md:px-6 lg:px-8 ${
             isAuthenticated ? "" : "max-w-7xl"
           }`}
         >
@@ -173,7 +198,7 @@ export default function Navbar() {
                 HOMIFY
               </div>
 
-              <div className="hidden text-[10px] font-medium tracking-widest text-slate-500 sm:block">
+              <div className="hidden text-[10px] font-medium tracking-widest text-slate-500 md:block">
                 HOME MANAGEMENT
               </div>
             </div>
@@ -226,17 +251,6 @@ export default function Navbar() {
                     Login
                   </button>
 
-                  {isLoginOpen && (
-                    <LoginForm
-                      onClose={() =>
-                        setIsLoginOpen(false)
-                      }
-                      onLoginSuccess={() => {
-                        setIsLoginOpen(false);
-                        checkSession();
-                      }}
-                    />
-                  )}
                 </div>
 
                 {/* Signup */}
@@ -249,17 +263,6 @@ export default function Navbar() {
                     Signup
                   </button>
 
-                  {isSignupOpen && (
-                    <SignupForm
-                      onClose={() =>
-                        setIsSignupOpen(false)
-                      }
-                      onSignupSuccess={() => {
-                        setIsSignupOpen(false);
-                        setIsLoginOpen(true);
-                      }}
-                    />
-                  )}
                 </div>
               </div>
             )}
@@ -389,41 +392,57 @@ export default function Navbar() {
 
                   </div>
 
-                  {/* Mobile Login Popup */}
-                  {isLoginOpen && (
-                    <div className="relative mt-3">
-                      <LoginForm
-                        onClose={() =>
-                          setIsLoginOpen(false)
-                        }
-                        onLoginSuccess={() => {
-                          setIsLoginOpen(false);
-                          checkSession();
-                        }}
-                      />
-                    </div>
-                  )}
-
-                  {/* Mobile Signup Popup */}
-                  {isSignupOpen && (
-                    <div className="relative mt-3">
-                      <SignupForm
-                        onClose={() =>
-                          setIsSignupOpen(false)
-                        }
-                        onSignupSuccess={() => {
-                          setIsSignupOpen(false);
-                          setIsLoginOpen(true);
-                        }}
-                      />
-                    </div>
-                  )}
                 </>
               )}
             </div>
           </div>
         )}
       </nav>
+
+      {/* Shared responsive authentication modal */}
+      {(isLoginOpen || isSignupOpen) && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/75 p-0 backdrop-blur-sm md:p-4"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              setIsLoginOpen(false);
+              setIsSignupOpen(false);
+            }
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-label={isLoginOpen ? "Login" : "Create account"}
+            className="
+              relative flex h-[100dvh] w-full flex-col
+              overflow-hidden bg-white
+              md:h-auto md:max-h-[min(92dvh,850px)] md:max-w-[460px]
+              md:rounded-3xl md:shadow-2xl
+            "
+          >
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+              {isLoginOpen ? (
+                <LoginForm
+                  onClose={() => setIsLoginOpen(false)}
+                  onLoginSuccess={() => {
+                    setIsLoginOpen(false);
+                    checkSession();
+                  }}
+                />
+              ) : (
+                <SignupForm
+                  onClose={() => setIsSignupOpen(false)}
+                  onSignupSuccess={() => {
+                    setIsSignupOpen(false);
+                    setIsLoginOpen(true);
+                  }}
+                />
+              )}
+            </div>
+          </section>
+        </div>
+      )}
     </>
   );
 }
