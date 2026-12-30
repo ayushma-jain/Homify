@@ -14,8 +14,13 @@ async function bootstrap() {
 
   // app.setGlobalPrefix('api');
   app.enableCors({
-    origin:'http://localhost:3000',
-    credentials : true
+    origin: [
+      'http://localhost:3000',
+      'https://homify-beryl.vercel.app',
+    ],
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    credentials: true,
+    allowedHeaders: ['Content-Type', 'Authorization'],
   });
   await app.listen(3001);
 }
